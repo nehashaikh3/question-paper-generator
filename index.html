@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Question Paper Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="email"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        input[type="email"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #667eea;
+            color: white;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-primary:hover {
+            background-color: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background-color: #f0f0f0;
+            color: #333;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e0e0e0;
+        }
+
+        .btn-danger {
+            background-color: #ff6b6b;
+            color: white;
+            padding: 8px 15px;
+        }
+
+        .btn-danger:hover {
+            background-color: #ff5252;
+        }
+
+        .btn-success {
+            background-color: #51cf66;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #40c057;
+        }
+
+        .btn-info {
+            background-color: #4ecdc4;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background-color: #45b7aa;
+        }
+
+        .question-list {
+            margin-top: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .question-item {
+            background: #f9f9f9;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+        }
+
+        .question-item strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .question-item small {
+            display: block;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .preview-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .preview-header {
+            border-bottom: 3px solid #333;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .preview-header h2 {
+            color: #333;
+            font-size: 1.8em;
+        }
+
+        .preview-header p {
+            color: #666;
+            margin: 5px 0;
+        }
+
+        .preview-questions {
+            margin-top: 20px;
+        }
+
+        .preview-question {
+            margin-bottom: 25px;
+            page-break-inside: avoid;
+        }
+
+        .preview-question-number {
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .preview-question-text {
+            color: #333;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .preview-options {
+            margin-left: 20px;
+        }
+
+        .preview-option {
+            margin: 5px 0;
+            color: #555;
+        }
+
+        .stats {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            display: inline-block;
+            margin-right: 20px;
+        }
+
+        .stat-item strong {
+            color: #667eea;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: 600;
+            color: #999;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .card {
+                box-shadow: none;
+                page-break-inside: avoid;
+            }
+
+            .preview-section {
+                box-shadow: none;
+            }
+
+            button {
+                display: none;
+            }
+
+            .tabs {
+                display: none;
+            }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .modal-header h2 {
+            color: #667eea;
+        }
+
+        .close-modal {
+            color: #999;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>📋 Question Paper Generator</h1>
+        <p>Create and manage question papers for your students</p>
+    </div>
+
+    <div class="content">
+        <!-- Create Question Section -->
+        <div class="card">
+            <h2>➕ Add Question</h2>
+            
+            <div class="form-group">
+                <label>Question Text</label>
+                <textarea id="questionText" placeholder="Enter the question..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Option A</label>
+                <input type="text" id="optionA" placeholder="Enter option A...">
+            </div>
+
+            <div class="form-group">
+                <label>Option B</label>
+                <input type="text" id="optionB" placeholder="Enter option B...">
+            </div>
+
+            <div class="form-group">
+                <label>Option C</label>
+                <input type="text" id="optionC" placeholder="Enter option C...">
+            </div>
+
+            <div class="form-group">
+                <label>Option D</label>
+                <input type="text" id="optionD" placeholder="Enter option D...">
+            </div>
+
+            <div class="form-group">
+                <label>Correct Answer</label>
+                <select id="correctAnswer">
+                    <option value="">Select correct answer</option>
+                    <option value="A">Option A</option>
+                    <option value="B">Option B</option>
+                    <option value="C">Option C</option>
+                    <option value="D">Option D</option>
+                </select>
+            </div>
+
+            <button class="btn-primary" onclick="addQuestion()">Add Question</button>
+        </div>
+
+        <!-- Paper Settings Section -->
+        <div class="card">
+            <h2>⚙️ Paper Settings</h2>
+
+            <div class="form-group">
+                <label>Paper Title</label>
+                <input type="text" id="paperTitle" placeholder="e.g., General Knowledge Quiz" value="Question Paper">
+            </div>
+
+            <div class="form-group">
+                <label>Subject/Course</label>
+                <input type="text" id="subject" placeholder="e.g., General Knowledge">
+            </div>
+
+            <div class="form-group">
+                <label>Instructions</label>
+                <textarea id="instructions" placeholder="Enter exam instructions..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Duration (minutes)</label>
+                <input type="number" id="duration" placeholder="e.g., 60" value="60">
+            </div>
+
+            <div class="form-group">
+                <label>Total Marks</label>
+                <input type="number" id="totalMarks" placeholder="e.g., 100" value="100">
+            </div>
+
+            <div class="form-group">
+                <label>Teacher Name</label>
+                <input type="text" id="teacherName" placeholder="Your name">
+            </div>
+
+            <div class="form-group">
+                <label>Date</label>
+                <input type="date" id="examDate">
+            </div>
+
+            <div class="button-group">
+                <button class="btn-info" onclick="shuffleQuestions()">🔀 Shuffle Questions</button>
+                <button class="btn-secondary" onclick="clearAll()">🗑️ Clear All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Questions List -->
+    <div class="card">
+        <div class="stats" id="stats"></div>
+        <h2>📝 Questions Added</h2>
+        <div class="question-list" id="questionList"></div>
+    </div>
+
+    <!-- Preview & Export -->
+    <div class="card">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('preview')">👁️ Preview</button>
+            <button class="tab-btn" onclick="switchTab('share')">📤 Share</button>
+        </div>
+
+        <div id="preview" class="tab-content active">
+            <div class="preview-section" id="previewContent">
+                <p style="color: #999; text-align: center;">Preview will appear here once you add questions</p>
+            </div>
+            <div class="button-group" style="margin-top: 20px;">
+                <button class="btn-success" onclick="downloadPDF()">📥 Download as PDF</button>
+                <button class="btn-info" onclick="printPaper()">🖨️ Print</button>
+                <button class="btn-primary" onclick="copyPreviewText()">📋 Copy to Clipboard</button>
+            </div>
+        </div>
+
+        <div id="share" class="tab-content">
+            <div class="form-group">
+                <label>Student Email(s) - Comma separated</label>
+                <textarea id="studentEmails" placeholder="Enter email addresses separated by commas&#10;e.g., student1@example.com, student2@example.com"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Message to Students</label>
+                <textarea id="shareMessage" placeholder="Add a personal message..."></textarea>
+            </div>
+
+            <div class="button-group">
+                <button class="btn-primary" onclick="generateShareLink()">🔗 Generate Share Link</button>
+                <button class="btn-info" onclick="copyShareLink()">📋 Copy Link</button>
+            </div>
+
+            <div id="shareResult" style="margin-top: 20px;"></div>
+
+            <div style="margin-top: 30px; padding: 20px; background: #f0f0f0; border-radius: 8px;">
+                <h3 style="color: #333; margin-bottom: 15px;">📧 Email Template</h3>
+                <textarea id="emailTemplate" style="height: 200px; font-family: monospace; font-size: 12px;"></textarea>
+                <button class="btn-secondary" onclick="copyEmailTemplate()" style="margin-top: 10px;">Copy Email Template</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Share Link Modal -->
+<div id="shareModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span class="close-modal" onclick="closeShareModal()">&times;</span>
+            <h2>🔗 Share Question Paper</h2>
+        </div>
+        <div id="modalBody"></div>
+        <div class="button-group">
+            <button class="btn-info" onclick="copyShareLinkFromModal()">📋 Copy Link</button>
+            <button class="btn-secondary" onclick="closeShareModal()">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+
+let questions = [];
+let currentPaper = {};
+let shareLink = '';
+
+// Set today's date
+document.getElementById('examDate').valueAsDate = new Date();
+
+function addQuestion() {
+    const questionText = document.getElementById('questionText').value.trim();
+    const optionA = document.getElementById('optionA').value.trim();
+    const optionB = document.getElementById('optionB').value.trim();
+    const optionC = document.getElementById('optionC').value.trim();
+    const optionD = document.getElementById('optionD').value.trim();
+    const correctAnswer = document.getElementById('correctAnswer').value;
+
+    if (!questionText || !optionA || !optionB || !optionC || !optionD || !correctAnswer) {
+        showAlert('Please fill all fields', 'error');
+        return;
+    }
+
+    const question = {
+        id: Date.now(),
+        text: questionText,
+        options: {
+            A: optionA,
+            B: optionB,
+            C: optionC,
+            D: optionD
+        },
+        correct: correctAnswer
+    };
+
+    questions.push(question);
+    clearQuestionForm();
+    updateQuestionList();
+    updatePreview();
+    showAlert('Question added successfully!', 'success');
+}
+
+function clearQuestionForm() {
+    document.getElementById('questionText').value = '';
+    document.getElementById('optionA').value = '';
+    document.getElementById('optionB').value = '';
+    document.getElementById('optionC').value = '';
+    document.getElementById('optionD').value = '';
+    document.getElementById('correctAnswer').value = '';
+}
+
+function removeQuestion(id) {
+    questions = questions.filter(q => q.id !== id);
+    updateQuestionList();
+    updatePreview();
+    showAlert('Question removed', 'success');
+}
+
+function updateQuestionList() {
+    const list = document.getElementById('questionList');
+    list.innerHTML = '';
+
+    questions.forEach((q, index) => {
+        const item = document.createElement('div');
+        item.className = 'question-item';
+        item.innerHTML = `
+            <strong>Q${index + 1}. ${q.text}</strong>
+            <small>A) ${q.options.A}</small>
+            <small>B) ${q.options.B}</small>
+            <small>C) ${q.options.C}</small>
+            <small>D) ${q.options.D}</small>
+            <small><strong>Answer: ${q.correct}</strong></small>
+            <button class="btn-danger" onclick="removeQuestion(${q.id})" style="margin-top: 10px;">Remove</button>
+        `;
+        list.appendChild(item);
+    });
+
+    updateStats();
+}
+
+function updateStats() {
+    const stats = document.getElementById('stats');
+    stats.innerHTML = `
+        <div class="stat-item">📊 <strong>${questions.length}</strong> Questions</div>
+        <div class="stat-item">⏱️ Duration: <strong>${document.getElementById('duration').value}</strong> min</div>
+        <div class="stat-item">📍 Total Marks: <strong>${document.getElementById('totalMarks').value}</strong></div>
+    `;
+}
+
+function updatePreview() {
+    if (questions.length === 0) {
+        document.getElementById('previewContent').innerHTML = '<p style="color: #999; text-align: center;">Preview will appear here once you add questions</p>';
+        return;
+    }
+
+    currentPaper = {
+        title: document.getElementById('paperTitle').value,
+        subject: document.getElementById('subject').value,
+        instructions: document.getElementById('instructions').value,
+        duration: document.getElementById('duration').value,
+        totalMarks: document.getElementById('totalMarks').value,
+        teacher: document.getElementById('teacherName').value,
+        date: document.getElementById('examDate').value,
+        questions: [...questions]
+    };
+
+    let previewHTML = `
+        <div class="preview-header">
+            <h2>${currentPaper.title}</h2>
+            <p><strong>Subject:</strong> ${currentPaper.subject}</p>
+            <p><strong>Date:</strong> ${currentPaper.date}</p>
+            <p><strong>Duration:</strong> ${currentPaper.duration} minutes | <strong>Total Marks:</strong> ${currentPaper.totalMarks}</p>
+            <p><strong>Teacher:</strong> ${currentPaper.teacher}</p>
+        </div>
+
+        <div style="margin-bottom: 20px; padding: 15px; background: #f0f0f0; border-radius: 8px;">
+            <strong>Instructions:</strong>
+            <p>${currentPaper.instructions || 'No instructions provided'}</p>
+        </div>
+
+        <div class="preview-questions">
+    `;
+
+    currentPaper.questions.forEach((q, index) => {
+        previewHTML += `
+            <div class="preview-question">
+                <div class="preview-question-number">Q${index + 1}. (1 mark)</div>
+                <div class="preview-question-text">${q.text}</div>
+                <div class="preview-options">
+                    <div class="preview-option">A) ${q.options.A}</div>
+                    <div class="preview-option">B) ${q.options.B}</div>
+                    <div class="preview-option">C) ${q.options.C}</div>
+                    <div class="preview-option">D) ${q.options.D}</div>
+                </div>
+            </div>
+        `;
+    });
+
+    previewHTML += '</div>';
+    document.getElementById('previewContent').innerHTML = previewHTML;
+    updateStats();
+}
+
+function switchTab(tabName) {
+    // Hide all tabs
+    document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+
+    // Show selected tab
+    document.getElementById(tabName).classList.add('active');
+    event.target.classList.add('active');
+}
+
+function shuffleQuestions() {
+    for (let i = questions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [questions[i], questions[j]] = [questions[j], questions[i]];
+    }
+    updateQuestionList();
+    updatePreview();
+    showAlert('Questions shuffled!', 'success');
+}
+
+function clearAll() {
+    if (confirm('Are you sure you want to clear all questions and settings?')) {
+        questions = [];
+        document.getElementById('questionText').value = '';
+        document.getElementById('paperTitle').value = 'Question Paper';
+        document.getElementById('subject').value = '';
+        document.getElementById('instructions').value = '';
+        document.getElementById('duration').value = '60';
+        document.getElementById('totalMarks').value = '100';
+        document.getElementById('teacherName').value = '';
+        updateQuestionList();
+        updatePreview();
+        showAlert('All cleared!', 'success');
+    }
+}
+
+function downloadPDF() {
+    if (questions.length === 0) {
+        showAlert('Please add questions first', 'error');
+        return;
+    }
+
+    const element = document.getElementById('previewContent');
+    const opt = {
+        margin: 10,
+        filename: `${currentPaper.title}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' }
+    };
+
+    // Using html2pdf library
+    if (typeof html2pdf === 'undefined') {
+        // Fallback to simple print method
+        printPaper();
+        return;
+    }
+
+    html2pdf().set(opt).from(element).save();
+}
+
+function printPaper() {
+    window.print();
+}
+
+function copyPreviewText() {
+    const previewContent = document.getElementById('previewContent').innerText;
+    navigator.clipboard.writeText(previewContent).then(() => {
+        showAlert('Preview copied to clipboard!', 'success');
+    });
+}
+
+function generateShareLink() {
+    if (questions.length === 0) {
+        showAlert('Please add questions first', 'error');
+        return;
+    }
+
+    const paperData = btoa(JSON.stringify(currentPaper));
+    const baseURL = window.location.href.split('?')[0];
+    shareLink = `${baseURL}?paper=${paperData}`;
+
+    const studentEmails = document.getElementById('studentEmails').value.trim().split(',').filter(e => e.trim());
+    const message = document.getElementById('shareMessage').value || '';
+
+    // Generate email template
+    let emailTemplate = `Subject: Complete Question Paper - ${currentPaper.title}\n\n`;
+    emailTemplate += `Dear Student,\n\n`;
+    emailTemplate += `Please complete the following question paper within ${currentPaper.duration} minutes.\n\n`;
+    emailTemplate += `Paper: ${currentPaper.title}\n`;
+    emailTemplate += `Subject: ${currentPaper.subject}\n`;
+    emailTemplate += `Total Questions: ${questions.length}\n`;
+    emailTemplate += `Total Marks: ${currentPaper.totalMarks}\n`;
+    emailTemplate += `Duration: ${currentPaper.duration} minutes\n\n`;
+    
+    if (message) {
+        emailTemplate += `${message}\n\n`;
+    }
+    
+    emailTemplate += `Instructions:\n${currentPaper.instructions}\n\n`;
+    emailTemplate += `Click the link below to access the question paper:\n`;
+    emailTemplate += `${shareLink}\n\n`;
+    emailTemplate += `Best regards,\n${currentPaper.teacher}`;
+
+    document.getElementById('emailTemplate').value = emailTemplate;
+
+    let shareResult = `<div class="alert alert-success">
+        <strong>Share Link Generated!</strong>
+        <p style="margin-top: 10px; word-break: break-all; font-family: monospace;">
+            ${shareLink}
+        </p>
+    </div>`;
+
+    if (studentEmails.length > 0) {
+        shareResult += `<div class="alert alert-success" style="margin-top: 10px;">
+            <strong>Send to ${studentEmails.length} student(s)</strong>
+            <p>Copy the email template below and send it to your students.</p>
+        </div>`;
+    }
+
+    document.getElementById('shareResult').innerHTML = shareResult;
+    showAlert('Share link generated!', 'success');
+}
+
+function copyShareLink() {
+    if (!shareLink) {
+        showAlert('Generate share link first', 'error');
+        return;
+    }
+    navigator.clipboard.writeText(shareLink).then(() => {
+        showAlert('Share link copied to clipboard!', 'success');
+    });
+}
+
+function copyEmailTemplate() {
+    const template = document.getElementById('emailTemplate').value;
+    navigator.clipboard.writeText(template).then(() => {
+        showAlert('Email template copied!', 'success');
+    });
+}
+
+function showAlert(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type}`;
+    alertDiv.textContent = message;
+    
+    const container = document.querySelector('.container');
+    container.insertBefore(alertDiv, container.firstChild);
+
+    setTimeout(() => {
+        alertDiv.remove();
+    }, 3000);
+}
+
+// Check if paper is being accessed from share link
+function loadSharedPaper() {
+    const params = new URLSearchParams(window.location.search);
+    const paperData = params.get('paper');
+
+    if (paperData) {
+        try {
+            currentPaper = JSON.parse(atob(paperData));
+            questions = currentPaper.questions;
+
+            document.getElementById('paperTitle').value = currentPaper.title;
+            document.getElementById('subject').value = currentPaper.subject;
+            document.getElementById('instructions').value = currentPaper.instructions;
+            document.getElementById('duration').value = currentPaper.duration;
+            document.getElementById('totalMarks').value = currentPaper.totalMarks;
+            document.getElementById('teacherName').value = currentPaper.teacher;
+            document.getElementById('examDate').value = currentPaper.date;
+
+            updateQuestionList();
+            updatePreview();
+
+            // Hide edit controls
+            document.querySelectorAll('.card:nth-child(1), .card:nth-child(2)').forEach(card => {
+                card.style.display = 'none';
+            });
+
+            showAlert('Question paper loaded successfully!', 'success');
+        } catch (e) {
+            console.error('Error loading paper:', e);
+        }
+    }
+}
+
+// Load shared paper on page load
+window.addEventListener('load', loadSharedPaper);
+
+</script>
+
+<!-- Add html2pdf library for PDF export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+</body>
+</html>
